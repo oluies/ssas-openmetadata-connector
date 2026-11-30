@@ -41,7 +41,7 @@ flowchart LR
     end
     subgraph Local["Local Docker"]
         conn["ssas_om connector\n(in the ingestion image)"]
-        om["OpenMetadata 2.0.1"]
+        om["OpenMetadata 2.1.1"]
     end
     conn -- "XMLA / HTTP Basic|Kerberos|NTLM" --> pumpT
     conn -- "XMLA / HTTP" --> pumpM
@@ -102,7 +102,7 @@ Three distribution modes, from dev to prod:
 flowchart TD
     pkg["ssas_om package\n(src/ssas_om)"]
     A["Dev: bind-mount src into the\ningestion container + PYTHONPATH"]
-    B["Prod: derived image\nFROM openmetadata/ingestion:2.0.1.0\nRUN pip install from git"]
+    B["Prod: derived image\nFROM openmetadata/ingestion:2.1.1.0\nRUN pip install from git"]
     C["Existing env:\npip install from git\ninto the ingestion venv"]
     pkg --> A
     pkg --> B
@@ -113,9 +113,9 @@ flowchart TD
 ```
 
 - **Dev (this repo):** `scripts/run-ingestion.sh` bind-mounts `src/` into
-  `openmetadata/ingestion:2.0.1.0` with `PYTHONPATH=/opt/connector` and runs
+  `openmetadata/ingestion:2.1.1.0` with `PYTHONPATH=/opt/connector` and runs
   `metadata ingest`. Zero build step.
-- **Prod:** build a thin image `FROM docker.getcollate.io/openmetadata/ingestion:2.0.1.0`
+- **Prod:** build a thin image `FROM docker.getcollate.io/openmetadata/ingestion:2.1.1.0`
   that installs the connector, and point your OpenMetadata ingestion pipeline at it.
 - **Existing ingestion venv:** install alongside the OpenMetadata SDK.
 
@@ -135,7 +135,7 @@ The package builds a normal wheel: `python -m build` (hatchling). Optional extra
 
 ```bash
 cp .env.example .env          # fill in host / user / password
-docker compose -f docker/compose.yml up -d openmetadata-server   # OM 2.0.1 + deps
+docker compose -f docker/compose.yml up -d openmetadata-server   # OM 2.1.1 + deps
 
 # an ingestion-bot / admin JWT for the metadata-rest sink:
 export OM_JWT_TOKEN=...        # e.g. admin login token from your OM instance
@@ -151,12 +151,16 @@ docker build -t ssas-ingestion:tcp -f docker/Dockerfile.tcp docker/
 INGESTION_IMAGE=ssas-ingestion:tcp ./scripts/run-ingestion.sh config/ingestion-tcp.yaml.tmpl
 ```
 
-> **Upgrading an existing stack?** This is a clean-start recipe. `mysql` bind-mounts
-> `./docker-volume/db-data`, so if that directory was written by a 1.13.3 stack,
-> `execute-migrate-all` will run 2.0.1 schema migrations over it and the `db` image bump
-> may carry a MySQL server upgrade across the same datadir. Back it up first, or
-> `rm -rf docker-volume/db-data` for a genuinely clean start. The 2.0.1 stack has not been
-> exercised against a 1.13.3 datadir here.
+> **Upgrading an existing stack?** This is a clean-start recipe, and 2.1 is the release
+> where that matters most. `mysql` bind-mounts `./docker-volume/db-data`, so
+> `execute-migrate-all` runs 2.1 migrations over whatever is there: upstream converts MySQL
+> to `utf8mb4` / `utf8mb4_0900_ai_ci` (MySQL 8.0+ only), renames `thread_entity_legacy` to
+> `thread_entity_archived`, and restores descriptions and tags that 2.0.x ingestion had
+> removed — each restore creating a new entity version. The `db` image bump can carry a
+> MySQL server upgrade across the same datadir on top of that. Back it up first, or
+> `rm -rf docker-volume/db-data` for a genuinely clean start. Upstream also asks for a
+> pipeline re-deploy and a Search Indexing run with Entities set to `All` afterwards. None
+> of that has been exercised over an older datadir here — only clean starts have.
 
 The result in OpenMetadata: database services `ssas_tabular`, `ssas_md`, and `hetzner_mssql`,
 with the SSAS tables linked to their SQL source.
@@ -641,10 +645,11 @@ INGESTION_IMAGE=ssas-ingestion:tcp ./scripts/run-ingestion.sh config/ingestion-t
 ```
 
 `BASE_IMAGE` is a build argument, for the two things that vary per site. Where
-`getcollate.io` is not reachable, `--build-arg BASE_IMAGE=openmetadata/ingestion:2.0.1.0` gets
-the same image from Docker Hub — the same digest, not a mirror that can drift. Where the stack
-is a different OpenMetadata, name that instead, e.g.
-`--build-arg BASE_IMAGE=openmetadata/ingestion:2.0.2`, whose suite run is green too.
+`getcollate.io` is not reachable, `--build-arg BASE_IMAGE=openmetadata/ingestion:2.1.1.0` gets
+the same image from Docker Hub — the same digest (`sha256:386025d7…`, linux/amd64), not a
+mirror that can drift. Where the stack is a different OpenMetadata, name that instead, e.g.
+`--build-arg BASE_IMAGE=openmetadata/ingestion:2.0.6.0`; the suite is green on the 2.0 series
+too.
 
 Prove the binding on its own before ingesting over it — the library ships a probe, and a
 failing probe tells you which of server, account and transport is at fault while an
@@ -684,7 +689,7 @@ logged-in Windows identity (true Windows SSPI works only if the connector runs o
    e.g. `setspn -S HTTP/ssas-host.domain.com DOMAIN\svc_account`.
 2. **Install the extra in the runtime.** In your derived ingestion image:
    ```dockerfile
-   FROM docker.getcollate.io/openmetadata/ingestion:2.0.1.0
+   FROM docker.getcollate.io/openmetadata/ingestion:2.1.1.0
    # requests-kerberos + gssapi; needs libkrb5-dev at build time
    RUN pip install 'ssas-om-connector[kerberos] @ git+https://github.com/oluies/ssas-openmetadata-connector@main'
    ```
@@ -758,7 +763,7 @@ username, machine name, SID or connection string (enforced by a pre-commit leak-
 ```
 src/ssas_om/        connector: client, parsers (csdl, mdschema), mappers, source, redaction
 config/             committed ingestion templates (no secrets), incl. ingestion-tcp for the native binding
-docker/             OpenMetadata 2.0.1 compose, a fixture stub server, Dockerfile.tcp for the [tcp] runtime
+docker/             OpenMetadata 2.1.1 compose, a fixture stub server, Dockerfile.tcp for the [tcp] runtime
 scripts/            probe.py (discovery) and run-ingestion.sh
 tests/              offline unit tests + recorded fixtures
 specs/, docs/       spec-kit artefacts, discovery report, normative references
