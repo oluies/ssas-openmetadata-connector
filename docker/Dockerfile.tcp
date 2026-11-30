@@ -7,9 +7,9 @@
 #
 # REGISTRY. The same image is published to both registries, and it is the same
 # bytes -- not a mirror that can drift. For linux/amd64,
-# `openmetadata/ingestion:2.0.1.0` and
-# `docker.getcollate.io/openmetadata/ingestion:2.0.1.0` both resolve to
-# sha256:42a3c912..., and the 2.0.2 pair both resolve to sha256:aca874af...
+# `openmetadata/ingestion:2.1.1.0` and
+# `docker.getcollate.io/openmetadata/ingestion:2.1.1.0` both resolve to
+# sha256:386025d7..., and the 2.0.1 and 2.0.2 pairs matched the same way.
 # (`docker manifest inspect` each and compare). So a network that cannot reach
 # getcollate.io -- a corporate proxy, a locked-down WSL -- only needs the other
 # name.
@@ -22,11 +22,11 @@
 # gate reads a bare four-part one as an IPv4 address and refuses the file.
 #
 #   docker build -t ssas-ingestion:tcp -f docker/Dockerfile.tcp docker/ \
-#     --build-arg BASE_IMAGE=openmetadata/ingestion:2.0.2
+#     --build-arg BASE_IMAGE=openmetadata/ingestion:2.1.1.0
 #
 # The default stays the Collate registry at the version compose.yml and CI use;
 # a default that disagrees with them is its own kind of trap.
-ARG BASE_IMAGE=docker.getcollate.io/openmetadata/ingestion:2.0.6.0
+ARG BASE_IMAGE=docker.getcollate.io/openmetadata/ingestion:2.1.1.0
 FROM ${BASE_IMAGE}
 
 USER root

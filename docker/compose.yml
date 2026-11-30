@@ -16,7 +16,7 @@ volumes:
   es-data:
 services:
   mysql:
-    image: docker.getcollate.io/openmetadata/db:2.0.5
+    image: docker.getcollate.io/openmetadata/db:2.1.1
     command: "--sort_buffer_size=10M"
     restart: always
     environment:
@@ -55,7 +55,7 @@ services:
       - es-data:/usr/share/elasticsearch/data
 
   execute-migrate-all:
-    image: docker.getcollate.io/openmetadata/server:2.0.6
+    image: docker.getcollate.io/openmetadata/server:2.1.1
     command: "./bootstrap/openmetadata-ops.sh migrate"
     environment:
       OPENMETADATA_CLUSTER_NAME: ${OPENMETADATA_CLUSTER_NAME:-openmetadata}
@@ -281,7 +281,7 @@ services:
 
   openmetadata-server:
     restart: always
-    image: docker.getcollate.io/openmetadata/server:2.0.6
+    image: docker.getcollate.io/openmetadata/server:2.1.1
     environment:
       OPENMETADATA_CLUSTER_NAME: ${OPENMETADATA_CLUSTER_NAME:-openmetadata}
       SERVER_PORT: ${SERVER_PORT:-8585}
@@ -502,7 +502,7 @@ services:
       test: [ "CMD", "wget", "-q", "--spider",  "http://localhost:8586/healthcheck" ]
 
   ingestion:
-    image: docker.getcollate.io/openmetadata/ingestion:2.0.6.0
+    image: docker.getcollate.io/openmetadata/ingestion:2.1.1.0
     depends_on:
       elasticsearch:
         condition: service_started
