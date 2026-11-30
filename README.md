@@ -749,7 +749,7 @@ uvx ty check                   # type checker (SDK-free core; source.py is the S
 
 Full coverage (including the `SsasSource` tests) runs where the OpenMetadata SDK is present —
 e.g. inside the ingestion image. CI runs all three: `ruff` + `ty`, the hermetic suite on
-Python 3.10-3.12, and the full suite inside `openmetadata/ingestion:2.0.4.0` — the SDK series
+Python 3.10-3.12, and the full suite inside `openmetadata/ingestion:2.1.1.0` — the SDK series
 deployments run, so what CI proves and what production executes are the same. No fixture, log, or commit ever contains a host, IP,
 username, machine name, SID or connection string (enforced by a pre-commit leak-gate).
 
