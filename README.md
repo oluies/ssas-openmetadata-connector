@@ -137,6 +137,13 @@ The package builds a normal wheel: `python -m build` (hatchling). Optional extra
 cp .env.example .env          # fill in host / user / password
 docker compose -f docker/compose.yml up -d openmetadata-server   # OM 2.1.1 + deps
 
+# the UI and API are on 18585, NOT the usual 8585 — compose remaps every published
+# port so the stack cannot collide with anything already on the defaults:
+#   server http://localhost:18585   elasticsearch 127.0.0.1:19200   mysql 127.0.0.1:13306
+# Inside the compose network the server is still openmetadata-server:8585, which is
+# what the ingestion templates use; do not "fix" those to 18585.
+curl -s http://localhost:18585/api/v1/system/version    # {"version":"2.1.1",...}
+
 # an ingestion-bot / admin JWT for the metadata-rest sink:
 export OM_JWT_TOKEN=...        # e.g. admin login token from your OM instance
 
