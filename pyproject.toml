@@ -57,7 +57,7 @@ dev = [
   "pytest>=8",
   "pytest-socket>=0.7",
   "lxml>=5",
-  "ruff>=0.6",
+  "ruff==0.17.8",  # pinned to the CI version; one number governs local and CI
   "ty>=0.0.73",
 ]
 

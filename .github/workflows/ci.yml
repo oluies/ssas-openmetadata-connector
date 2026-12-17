@@ -20,8 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
+      # Pinned, not @latest. A formatter's canonical layout changes between
+      # releases, so @latest in a format gate means an upstream release can turn
+      # this red with nobody touching the repo -- and the same number is in the
+      # dev extra, so a contributor's local run and CI agree. Renovate bumps both.
       - name: ruff (Astral linter)
-        run: uvx ruff@latest check .
+        run: uvx ruff@0.17.8 check .
+      - name: ruff format (the gate that was missing; see .git-blame-ignore-revs)
+        run: uvx ruff@0.17.8 format --check .
       - name: ty (Astral type checker; SDK-free core, source.py is the SDK boundary)
         run: uvx --with requests ty@0.0.73 check
 
