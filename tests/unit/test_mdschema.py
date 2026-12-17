@@ -7,6 +7,7 @@ def _f(fx, name):
 
 def test_build_cube_from_md_fixtures(fixture_xml):
     from ssas_om.mdschema import list_cube_names
+
     names = list_cube_names(_f(fixture_xml, "execute.MDSCHEMA_CUBES"))
     assert names == ["AWCube"]
     cube = build_cube(

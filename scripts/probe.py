@@ -13,6 +13,7 @@ Usage:
     python scripts/probe.py                 # probe both endpoints, full matrix
     python scripts/probe.py --endpoint tab  # just the tabular endpoint
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,8 +34,8 @@ FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "xmla
 
 # Endpoints are identified by a stable, non-identifying label + the msmdpump path.
 ENDPOINTS = {
-    "tab": "/olap-tab/msmdpump.dll",   # tabular
-    "md":  "/olap-md/msmdpump.dll",    # multidimensional
+    "tab": "/olap-tab/msmdpump.dll",  # tabular
+    "md": "/olap-md/msmdpump.dll",  # multidimensional
 }
 
 # Discover requests keyed by RequestType (no catalog needed).
@@ -54,14 +55,25 @@ DISCOVER_ROWSETS = [
 # $SYSTEM rowsets queried via Execute with a Catalog. Probed on BOTH modes so we
 # learn which actually answer where, rather than assuming.
 TMSCHEMA = [
-    "TMSCHEMA_MODEL", "TMSCHEMA_TABLES", "TMSCHEMA_COLUMNS", "TMSCHEMA_MEASURES",
-    "TMSCHEMA_RELATIONSHIPS", "TMSCHEMA_PARTITIONS", "TMSCHEMA_HIERARCHIES",
-    "TMSCHEMA_DATA_SOURCES", "TMSCHEMA_ROLES",
+    "TMSCHEMA_MODEL",
+    "TMSCHEMA_TABLES",
+    "TMSCHEMA_COLUMNS",
+    "TMSCHEMA_MEASURES",
+    "TMSCHEMA_RELATIONSHIPS",
+    "TMSCHEMA_PARTITIONS",
+    "TMSCHEMA_HIERARCHIES",
+    "TMSCHEMA_DATA_SOURCES",
+    "TMSCHEMA_ROLES",
 ]
 MDSCHEMA = [
-    "MDSCHEMA_CUBES", "MDSCHEMA_DIMENSIONS", "MDSCHEMA_MEASURES",
-    "MDSCHEMA_MEASUREGROUPS", "MDSCHEMA_MEASUREGROUP_DIMENSIONS",
-    "MDSCHEMA_HIERARCHIES", "MDSCHEMA_LEVELS", "MDSCHEMA_SETS",
+    "MDSCHEMA_CUBES",
+    "MDSCHEMA_DIMENSIONS",
+    "MDSCHEMA_MEASURES",
+    "MDSCHEMA_MEASUREGROUPS",
+    "MDSCHEMA_MEASUREGROUP_DIMENSIONS",
+    "MDSCHEMA_HIERARCHIES",
+    "MDSCHEMA_LEVELS",
+    "MDSCHEMA_SETS",
     "MDSCHEMA_PROPERTIES",
 ]
 
@@ -96,8 +108,15 @@ def _scrubber(host: str, user: str, machine: str | None = None) -> Callable[[str
     # Windows SIDs
     patterns.append((re.compile(r"S-1-(?:\d+-){1,}\d+"), "<SID>"))
     # connection-string fragments (leading keyword up to the next separator)
-    patterns.append((re.compile(r"(?i)(Data Source|Provider|Initial Catalog|"
-                                r"User ID|Password|Server)=[^;<\"]*", ), r"\1=<SCRUBBED>"))
+    patterns.append(
+        (
+            re.compile(
+                r"(?i)(Data Source|Provider|Initial Catalog|"
+                r"User ID|Password|Server)=[^;<\"]*",
+            ),
+            r"\1=<SCRUBBED>",
+        )
+    )
 
     user_re = re.compile("([A-Za-z0-9._-]+)" + chr(92) + chr(92) + re.escape(user), re.I)
 
@@ -178,8 +197,7 @@ def probe_one(session, base, label, mode, rowset, scrub, catalog=None, restricti
 def detect_catalog(session, base, label, scrub) -> str | None:
     """Read DBSCHEMA_CATALOGS and return the first catalog name (unscrubbed, local)."""
     url = base + ENDPOINTS[label]
-    body = DISCOVER_TMPL.format(soap=SOAP_NS, xmla=XMLA_NS,
-                                rtype="DBSCHEMA_CATALOGS", props="")
+    body = DISCOVER_TMPL.format(soap=SOAP_NS, xmla=XMLA_NS, rtype="DBSCHEMA_CATALOGS", props="")
     try:
         r = send(session, url, body, "Discover")
     except requests.RequestException:
@@ -191,8 +209,7 @@ def detect_catalog(session, base, label, scrub) -> str | None:
 def detect_machine(session, base, label) -> str | None:
     """Read DISCOVER_DATASOURCES and extract the SSAS server (NetBIOS) name."""
     url = base + ENDPOINTS[label]
-    body = DISCOVER_TMPL.format(soap=SOAP_NS, xmla=XMLA_NS,
-                                rtype="DISCOVER_DATASOURCES", props="")
+    body = DISCOVER_TMPL.format(soap=SOAP_NS, xmla=XMLA_NS, rtype="DISCOVER_DATASOURCES", props="")
     try:
         r = send(session, url, body, "Discover")
     except requests.RequestException:
@@ -231,8 +248,18 @@ def main() -> int:
 
         # 1b. catalog-scoped metadata documents (CSDL / XML), reader-accessible
         for rs, restr in DISCOVER_CATALOG_SCOPED:
-            results.append(probe_one(session, host, label, "discover", rs, scrub,
-                                     catalog=cat, restriction=restr.format(cat=cat or "")))
+            results.append(
+                probe_one(
+                    session,
+                    host,
+                    label,
+                    "discover",
+                    rs,
+                    scrub,
+                    catalog=cat,
+                    restriction=restr.format(cat=cat or ""),
+                )
+            )
 
         # 2. TMSCHEMA + MDSCHEMA families via Execute+Catalog on BOTH endpoints
         for rs in TMSCHEMA + MDSCHEMA:

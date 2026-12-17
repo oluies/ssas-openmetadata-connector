@@ -3,6 +3,7 @@
 TYPE = 3 (tabular) / 0 (multidimensional). No admin-gated rowset is used.
 Reference: [MS-SSAS] DBSCHEMA_CATALOGS.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

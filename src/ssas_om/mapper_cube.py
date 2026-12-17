@@ -6,6 +6,7 @@ the visible measures. This reuses the tabular database emission path cleanly, av
 OpenMetadata's DashboardDataModel requirement for a vendor-specific dataModelType that
 does not represent an SSAS cube. See docs/discovery-report.md.
 """
+
 from __future__ import annotations
 
 from . import mdschema
@@ -27,8 +28,12 @@ def cube_schema(cube: mdschema.Cube) -> SchemaPlan:
             TablePlan(
                 name="Measures",
                 columns=[
-                    ColumnPlan(name=m.name, data_type="DECIMAL", is_measure=True,
-                               description=f"{m.aggregator} of {m.measure_group}")
+                    ColumnPlan(
+                        name=m.name,
+                        data_type="DECIMAL",
+                        is_measure=True,
+                        description=f"{m.aggregator} of {m.measure_group}",
+                    )
                     for m in cube.measures
                 ],
             )
@@ -37,10 +42,15 @@ def cube_schema(cube: mdschema.Cube) -> SchemaPlan:
 
 
 def plan_cube(cube: mdschema.Cube, service: str, database: str) -> ServicePlan:
-    return ServicePlan(service=service, service_type="database",
-                       database=database, schemas=[cube_schema(cube)])
+    return ServicePlan(
+        service=service, service_type="database", database=database, schemas=[cube_schema(cube)]
+    )
 
 
 def plan_cubes(cubes: list[mdschema.Cube], service: str, database: str) -> ServicePlan:
-    return ServicePlan(service=service, service_type="database", database=database,
-                       schemas=[cube_schema(c) for c in cubes])
+    return ServicePlan(
+        service=service,
+        service_type="database",
+        database=database,
+        schemas=[cube_schema(c) for c in cubes],
+    )

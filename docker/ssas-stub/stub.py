@@ -5,6 +5,7 @@ Routes by the msmdpump path (/olap-tab, /olap-md) and the XMLA request in the bo
 matching tests/fixtures/xmla/<endpoint>/<name>.xml. Read-only, localhost, no auth check
 (the fixtures are already scrubbed).
 """
+
 from __future__ import annotations
 
 import os
@@ -63,6 +64,7 @@ def serve(host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPServer:
 
 if __name__ == "__main__":
     import sys
+
     p = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
     print(f"ssas-stub serving fixtures on 127.0.0.1:{p}")  # noqa: T201
     serve("127.0.0.1", p).serve_forever()
