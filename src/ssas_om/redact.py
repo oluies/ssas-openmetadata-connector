@@ -3,6 +3,7 @@
 Used both by the discovery tool (fixture generation) and at runtime, so no identifying
 token reaches a fixture, a log line or an error message (constitution principle I).
 """
+
 from __future__ import annotations
 
 import re
@@ -14,9 +15,7 @@ _IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 # path redacting the NetBIOS name.
 _NETBIOS = re.compile(r"\bWIN-[A-Z0-9]{6,}\b")
 _SID = re.compile(r"\bS-1-(?:\d+-)+\d+\b")
-_CONN = re.compile(
-    r"(?i)(Data Source|Provider|Initial Catalog|User ID|Password|Server)=[^;<\"]*"
-)
+_CONN = re.compile(r"(?i)(Data Source|Provider|Initial Catalog|User ID|Password|Server)=[^;<\"]*")
 
 
 def make_scrubber(
@@ -37,9 +36,7 @@ def make_scrubber(
             if bare != tok:
                 literals.append((re.compile(re.escape(tok), re.I), f"<{repl}>"))
 
-    user_adjacent = (
-        re.compile(r"([A-Za-z0-9._-]+)\\" + re.escape(user), re.I) if user else None
-    )
+    user_adjacent = re.compile(r"([A-Za-z0-9._-]+)\\" + re.escape(user), re.I) if user else None
 
     def scrub(text: str) -> str:
         if user_adjacent is not None:

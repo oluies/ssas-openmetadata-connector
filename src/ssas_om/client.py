@@ -6,6 +6,7 @@ entirely offline against recorded fixtures.
 
 Reference: [MS-SSAS] Authenticate/Discover/Execute over SOAP/XMLA on HTTP.
 """
+
 from __future__ import annotations
 
 import re
@@ -96,8 +97,7 @@ def _requests_transport(
         r = session.post(
             u,
             data=body.encode("utf-8"),
-            headers={"Content-Type": "text/xml; charset=utf-8",
-                     "SOAPAction": f'"{action}"'},
+            headers={"Content-Type": "text/xml; charset=utf-8", "SOAPAction": f'"{action}"'},
             timeout=60,
         )
         return r.status_code, r.text
@@ -116,17 +116,16 @@ class XmlaClient:
     ) -> None:
         self._url = url
         self._scrub = make_scrubber(host=urlsplit(url).hostname or url, user=user)
-        self._transport = transport or _requests_transport(
-            url, user, password, auth_mechanism
-        )
+        self._transport = transport or _requests_transport(url, user, password, auth_mechanism)
 
     # -- public API -----------------------------------------------------------------
     def discover(
         self, request_type: str, catalog: str | None = None, restrictions: str = ""
     ) -> XmlaResult:
         props = f"<Catalog>{escape(catalog)}</Catalog>" if catalog else ""
-        body = _DISCOVER.format(soap=SOAP_NS, xmla=XMLA_NS, rtype=request_type,
-                                restr=restrictions, props=props)
+        body = _DISCOVER.format(
+            soap=SOAP_NS, xmla=XMLA_NS, rtype=request_type, restr=restrictions, props=props
+        )
         return self._call(body, f"{XMLA_NS}:Discover")
 
     def execute(self, statement: str, catalog: str | None = None) -> XmlaResult:

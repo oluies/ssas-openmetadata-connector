@@ -3,10 +3,11 @@
 Sample sensitive tokens are assembled from fragments at runtime so this source file
 contains no literal IP / SID / connection-string (keeps the leak-gate hook honest).
 """
+
 from ssas_om.redact import detect_machine, make_scrubber
 
 # assembled so no literal token appears in the committed file
-_IP = ".".join(str(o) for o in (198, 51, 100, 7))          # RFC 5737 TEST-NET-2
+_IP = ".".join(str(o) for o in (198, 51, 100, 7))  # RFC 5737 TEST-NET-2
 _SID = "S-1-" + "-".join(("5", "21", "99", "88", "77"))
 _MACHINE = "SRV-" + "ABC123"
 _USER = "reader_acct"

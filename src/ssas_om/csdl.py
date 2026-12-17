@@ -4,6 +4,7 @@ An EntityType is a table; an EDM Property (with a Type) is a column; the paired
 BI-annotation Property marks system columns (Contents="RowNumber", skipped) and
 measures (contains a <Measure>). An Association is a table relationship.
 """
+
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
@@ -50,8 +51,8 @@ class Table:
 
 @dataclass(frozen=True)
 class Relationship:
-    from_table: str   # the many-side (foreign key)
-    to_table: str     # the one-side (primary key)
+    from_table: str  # the many-side (foreign key)
+    to_table: str  # the one-side (primary key)
 
 
 @dataclass
@@ -69,14 +70,11 @@ def _parse_entity_type(et_el: ET.Element) -> Table:
         # The BI annotation is nested INSIDE the EDM Property: a bi:Property carrying
         # Contents (e.g. "RowNumber" = system column) or a bi:Measure element.
         is_system = any(
-            _local(a.tag) == "Property" and _attr(a, "Contents") == "RowNumber"
-            for a in child
+            _local(a.tag) == "Property" and _attr(a, "Contents") == "RowNumber" for a in child
         )
         if is_system:
             continue
-        measure_annotation = next(
-            (a for a in child if _local(a.tag) == "Measure"), None
-        )
+        measure_annotation = next((a for a in child if _local(a.tag) == "Measure"), None)
         is_measure = measure_annotation is not None
         reference_name = ""
         if measure_annotation is not None:

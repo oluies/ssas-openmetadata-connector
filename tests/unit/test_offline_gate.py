@@ -3,6 +3,7 @@
 Checks use PATTERNS, never literal sensitive values, so this test never itself
 embeds a host, IP or machine name.
 """
+
 import re
 import socket
 

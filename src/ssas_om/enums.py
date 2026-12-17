@@ -7,6 +7,7 @@ the mappers convert them to the SDK enum.
 
 References: [MS-SSAS], [MS-SSAS-T], and the Analysis Services schema-rowsets docs.
 """
+
 from __future__ import annotations
 
 # --- DBSCHEMA_CATALOGS.TYPE / cube source: model kind -------------------------------
@@ -25,14 +26,30 @@ def catalog_kind(type_code: int | str | None) -> str:
 # --- OLE DB DBTYPE codes (multidimensional, MDSCHEMA_LEVELS.LEVEL_DBTYPE) ------------
 # https://learn.microsoft.com/openspecs/... OLE DB DBTYPE enumeration.
 _OLEDB_TO_OM = {
-    2: "SMALLINT", 3: "INT", 20: "BIGINT", 18: "SMALLINT", 19: "INT", 21: "BIGINT",
-    4: "FLOAT", 5: "DOUBLE",
-    6: "DECIMAL", 131: "DECIMAL", 139: "DECIMAL",
-    130: "STRING", 129: "STRING", 8: "STRING", 200: "STRING", 202: "STRING",
+    2: "SMALLINT",
+    3: "INT",
+    20: "BIGINT",
+    18: "SMALLINT",
+    19: "INT",
+    21: "BIGINT",
+    4: "FLOAT",
+    5: "DOUBLE",
+    6: "DECIMAL",
+    131: "DECIMAL",
+    139: "DECIMAL",
+    130: "STRING",
+    129: "STRING",
+    8: "STRING",
+    200: "STRING",
+    202: "STRING",
     11: "BOOLEAN",
-    7: "DATETIME", 133: "DATE", 134: "TIME", 135: "DATETIME",
-    72: "STRING",   # GUID
-    128: "BINARY", 204: "BINARY",
+    7: "DATETIME",
+    133: "DATE",
+    134: "TIME",
+    135: "DATETIME",
+    72: "STRING",  # GUID
+    128: "BINARY",
+    204: "BINARY",
 }
 OM_DEFAULT_TYPE = "STRING"  # safe fallback for an unknown code (FR-008)
 
@@ -48,10 +65,20 @@ def oledb_to_om_type(code: int | str | None) -> str:
 
 # --- EDM primitive types (tabular, CSDL Property Type) ------------------------------
 _EDM_TO_OM = {
-    "String": "STRING", "Int64": "BIGINT", "Int32": "INT", "Int16": "SMALLINT",
-    "Byte": "SMALLINT", "Decimal": "DECIMAL", "Double": "DOUBLE", "Single": "FLOAT",
-    "Boolean": "BOOLEAN", "DateTime": "DATETIME", "DateTimeOffset": "TIMESTAMP",
-    "Time": "TIME", "Guid": "STRING", "Binary": "BINARY",
+    "String": "STRING",
+    "Int64": "BIGINT",
+    "Int32": "INT",
+    "Int16": "SMALLINT",
+    "Byte": "SMALLINT",
+    "Decimal": "DECIMAL",
+    "Double": "DOUBLE",
+    "Single": "FLOAT",
+    "Boolean": "BOOLEAN",
+    "DateTime": "DATETIME",
+    "DateTimeOffset": "TIMESTAMP",
+    "Time": "TIME",
+    "Guid": "STRING",
+    "Binary": "BINARY",
 }
 
 
@@ -63,8 +90,17 @@ def edm_to_om_type(edm: str | None) -> str:
 
 # --- MDSCHEMA_MEASURES.MEASURE_AGGREGATOR ------------------------------------------
 MEASURE_AGGREGATOR = {
-    0: "Unknown", 1: "Sum", 2: "Count", 3: "Min", 4: "Max", 5: "Avg",
-    6: "Var", 7: "Std", 8: "DistinctCount", 9: "None", 127: "Calculated",
+    0: "Unknown",
+    1: "Sum",
+    2: "Count",
+    3: "Min",
+    4: "Max",
+    5: "Avg",
+    6: "Var",
+    7: "Std",
+    8: "DistinctCount",
+    9: "None",
+    127: "Calculated",
 }
 
 
@@ -79,10 +115,23 @@ def aggregator_name(code: int | str | None) -> str:
 
 # --- MDSCHEMA_DIMENSIONS.DIMENSION_TYPE --------------------------------------------
 DIMENSION_TYPE = {
-    0: "Unknown", 1: "Time", 2: "Measure", 3: "Other", 5: "Quantitative",
-    6: "Accounts", 7: "Customers", 8: "Products", 9: "Scenario", 10: "Utility",
-    11: "Currency", 12: "Rates", 13: "Channel", 14: "Promotion", 15: "Organization",
-    16: "BillOfMaterials", 17: "Geography",
+    0: "Unknown",
+    1: "Time",
+    2: "Measure",
+    3: "Other",
+    5: "Quantitative",
+    6: "Accounts",
+    7: "Customers",
+    8: "Products",
+    9: "Scenario",
+    10: "Utility",
+    11: "Currency",
+    12: "Rates",
+    13: "Channel",
+    14: "Promotion",
+    15: "Organization",
+    16: "BillOfMaterials",
+    17: "Geography",
 }
 
 
@@ -93,6 +142,7 @@ def dimension_type_name(code: int | str | None) -> str:
         return DIMENSION_TYPE.get(int(code), "Unknown")
     except (TypeError, ValueError):
         return "Unknown"
+
 
 # --- MDSCHEMA_HIERARCHIES.HIERARCHY_ORIGIN (bitmask) -------------------------------
 HIERARCHY_ORIGIN_USER = 0x1

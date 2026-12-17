@@ -1,4 +1,5 @@
 """The stub's request→fixture routing is pure and unit-testable (no socket)."""
+
 import importlib.util
 from pathlib import Path
 

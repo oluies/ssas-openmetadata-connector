@@ -7,8 +7,10 @@ def test_plan_cube_from_md_fixtures(fixture_xml):
         return fixture_xml("md", n)
 
     cube = build_cube(
-        "AWCube", f("execute.MDSCHEMA_MEASUREGROUPS"),
-        f("execute.MDSCHEMA_DIMENSIONS"), f("execute.MDSCHEMA_LEVELS"),
+        "AWCube",
+        f("execute.MDSCHEMA_MEASUREGROUPS"),
+        f("execute.MDSCHEMA_DIMENSIONS"),
+        f("execute.MDSCHEMA_LEVELS"),
         f("execute.MDSCHEMA_MEASURES"),
     )
     svc = plan_cube(cube, service="ssas_md", database="AWMultidim")

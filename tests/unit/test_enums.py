@@ -8,9 +8,9 @@ def test_catalog_kind():
 
 
 def test_oledb_type_map_and_default():
-    assert enums.oledb_to_om_type(130) == "STRING"   # WChar
-    assert enums.oledb_to_om_type(20) == "BIGINT"     # I8
-    assert enums.oledb_to_om_type(6) == "DECIMAL"     # currency
+    assert enums.oledb_to_om_type(130) == "STRING"  # WChar
+    assert enums.oledb_to_om_type(20) == "BIGINT"  # I8
+    assert enums.oledb_to_om_type(6) == "DECIMAL"  # currency
     assert enums.oledb_to_om_type(999) == enums.OM_DEFAULT_TYPE
     assert enums.oledb_to_om_type(None) == enums.OM_DEFAULT_TYPE
 

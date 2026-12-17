@@ -3,6 +3,7 @@
 Keeping the plan independent of the OpenMetadata SDK lets the mapping logic be unit
 tested offline (constitution III); the Source turns a plan into SDK requests.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -11,7 +12,7 @@ from dataclasses import dataclass, field
 @dataclass(frozen=True)
 class ColumnPlan:
     name: str
-    data_type: str          # OpenMetadata DataType name (e.g. STRING, BIGINT, DECIMAL)
+    data_type: str  # OpenMetadata DataType name (e.g. STRING, BIGINT, DECIMAL)
     is_measure: bool = False
     description: str | None = None
 
@@ -30,8 +31,8 @@ class SchemaPlan:
 
 @dataclass
 class ServicePlan:
-    service: str            # OpenMetadata service name
-    service_type: str       # "database" (reserved for future non-database targets)
+    service: str  # OpenMetadata service name
+    service_type: str  # "database" (reserved for future non-database targets)
     database: str
     schemas: list[SchemaPlan] = field(default_factory=list)
 

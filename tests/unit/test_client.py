@@ -1,15 +1,21 @@
 """XmlaClient with an injected fixture transport — no network."""
+
 from ssas_om.client import XmlaClient
 
 
 def make_client(fixture_xml, endpoint, mapping):
     """mapping: dict of (marker-in-body) -> fixture name to return."""
+
     def transport(url, body, action):
         for marker, name in mapping.items():
             if marker in body:
                 return 200, fixture_xml(endpoint, name)
-        return 500, "<Envelope><Body><Fault><faultstring>no fixture</faultstring>" \
-                    "</Fault></Body></Envelope>"
+        return (
+            500,
+            "<Envelope><Body><Fault><faultstring>no fixture</faultstring>"
+            "</Fault></Body></Envelope>",
+        )
+
     return XmlaClient("http://host/olap", "user", "pw", transport=transport)
 
 
@@ -31,8 +37,11 @@ def test_dmv_admin_fault_is_surfaced_and_scrubbed(fixture_xml):
 
 def test_csdl_discover_ok(fixture_xml):
     c = make_client(fixture_xml, "tab", {"CSDL": "discover.DISCOVER_CSDL_METADATA"})
-    r = c.discover("DISCOVER_CSDL_METADATA", catalog="AWTabular",
-                   restrictions="<CATALOG_NAME>AWTabular</CATALOG_NAME>")
+    r = c.discover(
+        "DISCOVER_CSDL_METADATA",
+        catalog="AWTabular",
+        restrictions="<CATALOG_NAME>AWTabular</CATALOG_NAME>",
+    )
     assert r.ok
     assert "EntityType" in r.text
 
@@ -41,6 +50,7 @@ def test_auth_mechanism_selection():
     import pytest as _pytest
 
     from ssas_om.client import _requests_auth
+
     assert _requests_auth("basic", "u", "p") == ("u", "p")
     with _pytest.raises(ValueError):
         _requests_auth("saml", "u", "p")

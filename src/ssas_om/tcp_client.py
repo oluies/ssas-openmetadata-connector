@@ -17,6 +17,7 @@ The native binding needs no IIS in front of the instance, but it does need the
 instance's port to be **pinned** in `msmdsrv.ini` — the named-instance redirector
 on TCP 2382 has no public specification and is not used.
 """
+
 from __future__ import annotations
 
 import re
@@ -88,9 +89,7 @@ class TcpXmlaClient:
         try:
             from ssas_xmla import Credential, connect  # ty: ignore[unresolved-import]
         except ImportError as exc:
-            raise RuntimeError(
-                "transport='tcp' needs the extra: pip install '...[tcp]'"
-            ) from exc
+            raise RuntimeError("transport='tcp' needs the extra: pip install '...[tcp]'") from exc
 
         self._scrub = make_scrubber(host=host, user=user or None)
         credential = Credential(mechanism=mech, principal=user or None, service=service)
@@ -113,9 +112,7 @@ class TcpXmlaClient:
         restrictions: str = "",
     ) -> XmlaResult:
         return self._run(
-            lambda s: s.discover(
-                request_type, _restrictions_to_mapping(restrictions), catalog
-            )
+            lambda s: s.discover(request_type, _restrictions_to_mapping(restrictions), catalog)
         )
 
     def metadata_document(

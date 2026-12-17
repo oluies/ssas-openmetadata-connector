@@ -20,4 +20,3 @@ def test_plan_from_csdl_fixture(fixture_xml):
 
     # table-level relationship carried for lineage
     assert {(r.from_table, r.to_table) for r in rels} == {("FactInternetSales", "DimProduct")}
-

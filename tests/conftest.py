@@ -4,6 +4,7 @@ Sockets are disabled globally via pytest addopts (`--disable-socket`); the tests
 prove the gate is active. A `fixture_xml` helper loads recorded, scrubbed XMLA responses
 from tests/fixtures/xmla/<endpoint>/<name>.xml.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -16,6 +17,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "xmla"
 @pytest.fixture
 def fixture_xml():
     """Return a loader: fixture_xml('tab', 'discover.DBSCHEMA_CATALOGS') -> str."""
+
     def _load(endpoint: str, name: str) -> str:
         path = FIXTURES / endpoint / f"{name}.xml"
         if not path.exists():
